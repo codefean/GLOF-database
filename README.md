@@ -27,6 +27,12 @@ python3 -m http.server 8000   # then open http://localhost:8000
 Opening index.html straight from disk won't work, because the page has to fetch its data files.
 To deploy, upload the folder to any static host (GitHub Pages, S3, the university web server).
 
+## Releasing an update
+
+Browsers cache files on GitHub Pages for up to 10 minutes. When you change `app.js`, `app.css` or `config.js`, also
+bump the `?v=` value on their tags in `index.html` (for example `?v=2026-12-01`), so visitors never get a new page
+with an old script.
+
 ## Data
 
 - `data/lakes.json`, `data/events.json`, `data/refs.json`: built from `glofdatabase_v4-2.ods` by
