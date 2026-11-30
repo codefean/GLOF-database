@@ -445,7 +445,7 @@ function openLake(i, { fly = true } = {}) {
     </div>`;
   drawTimeline(evs);
   const dr = $("#drawer");
-  dr.classList.add("is-open"); dr.setAttribute("aria-hidden", "false");
+  dr.classList.add("is-open"); dr.setAttribute("aria-hidden", "false"); document.body.classList.add("drawer-open");
   if (innerWidth < 860) $("#scrim").classList.add("is-on");
   $("#drawer-close").focus({ preventScroll: true });
   if (location.hash !== `#lake-${i}`) history.replaceState(null, "", `#lake-${i}`);
@@ -525,7 +525,7 @@ function drawTimeline(evs) {
   draw(); requestAnimationFrame(draw);
 }
 function closeDrawer() {
-  const dr = $("#drawer"); dr.classList.remove("is-open"); dr.setAttribute("aria-hidden", "true");
+  const dr = $("#drawer"); dr.classList.remove("is-open"); dr.setAttribute("aria-hidden", "true"); document.body.classList.remove("drawer-open");
   $("#scrim").classList.remove("is-on"); state.sel = null; highlight(null);
   if (location.hash.startsWith("#lake-")) history.replaceState(null, "", "#map");
 }
@@ -757,7 +757,14 @@ function bind() {
   $("[data-toggle=glaciers]").addEventListener("change", (ev) => setGlacierOutlinesVisible(ev.target.checked));
   $("#tilt").addEventListener("input", (ev) => { map && map.setPitch(+ev.target.value); });
   $("#rotate").addEventListener("input", (ev) => { map && map.setBearing(+ev.target.value); });
-  $("#reset-view").addEventListener("click", () => { closeDrawer(); map && map.flyTo({ ...HOME, essential: true }); });
+  // Reset: zoom back out to the overview zoom and tilt, staying over the lake you were looking at
+  $("#reset-view").addEventListener("click", () => {
+    if (!map) return;
+    const L = state.sel != null ? LAKES[state.sel] : null;
+    const center = L ? [L.lon, L.lat] : map.getCenter();
+    closeDrawer();
+    map.flyTo({ center, zoom: HOME.zoom, pitch: HOME.pitch, bearing: 0, padding: NOPAD, speed: 1.4, essential: true });
+  });
   const inp = $("#lake-search");
   inp.addEventListener("input", () => runSearch(inp.value));
   inp.addEventListener("keydown", (ev) => {

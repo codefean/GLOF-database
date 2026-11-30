@@ -99,6 +99,8 @@
     <div class="map-overlay pitch-control" role="group" aria-label="Tilt and rotate">
       <label for="tilt">Tilt</label><input id="tilt" type="range" min="0" max="85" step="1" value="15"><span class="pv num" id="tilt-v">15°</span>
       <label for="rotate">Rotate</label><input id="rotate" type="range" min="-180" max="180" step="1" value="0"><span class="pv num" id="rotate-v">0°</span>
+      <button type="button" class="reset-btn" id="reset-view">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>Reset view</button>
     </div>
 
     <div class="map-overlay panel readout" aria-live="off">
@@ -107,8 +109,6 @@
       <span><small>Elevation</small><b class="num" id="ro-elev">–</b></span>
     </div>
 
-    <button class="map-overlay btn btn-ghost btn-sm panel reset" id="reset-view">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>Reset view</button>
 
     <div class="map-overlay panel legend" aria-hidden="true">
       <span class="lg-title">Outbursts per lake</span>
