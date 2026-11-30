@@ -1,4 +1,4 @@
-# Glacier Lake Outburst Flood Database: dashboard
+# Glacial Lake Database: dashboard
 
 A redesign of http://glofs.geoecology.uni-potsdam.de built on the Alaska Glacial Lake Flood Dashboard
 design system: the same navy/cyan tokens, pill navigation, layers panel with switches, search bar, reset view,

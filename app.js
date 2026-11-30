@@ -1,4 +1,4 @@
-/* Glacier Lake Outburst Flood Database: interactive dashboard */
+/* Glacial Lake Database: interactive dashboard (data: GLOF Database v4.2) */
 {
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -533,13 +533,7 @@ function closeDrawer() {
 /* ---------- trends ---------- */
 function renderTrends(list) {
   const N = list.length;
-  const since = list.filter((e) => e.y >= 1985);
-  const iceSince = since.filter((e) => LAKES[e.l].type === "ice").length;
-  const mor = list.filter((e) => LAKES[e.l].type === "moraine").length;
   const imp = list.filter((e) => e.imp);
-  const morImp = imp.filter((e) => LAKES[e.l].type === "moraine").length;
-  $("#trends-title").textContent = N ? `${pct(since.length, N)}% of the ${fmt(N)} recorded outbursts happened in 1985 or later` : "No outbursts match these filters";
-  $("#trends-sub").textContent = N ? `${pct(iceSince, since.length)}% of those drained from ice-dammed lakes, many first detected on satellite images. Moraine-dammed lakes account for ${pct(mor, N)}% of all outbursts but ${pct(morImp, imp.length)}% of those with reported damage or fatalities.` : "Clear some filters to see the trends.";
   const lakes = new Set(list.map((e) => e.l));
   const fat = list.reduce((s, e) => s + (e.fat > 0 ? e.fat : 0), 0);
   $("#trend-kpis").innerHTML = [
