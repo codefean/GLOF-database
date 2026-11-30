@@ -712,30 +712,8 @@ function renderVersions() {
     <span style="display:flex;gap:6px;flex-wrap:wrap">${x.f.map(([l, h], j) => `<a class="btn ${i === 0 && j === 0 ? "btn-primary" : "btn-outline"} btn-sm" href="${h}" ${h.startsWith("http") ? "" : "download"}>${l}</a>`).join("")}</span></div>`).join("");
 }
 
-/* ---------- report ---------- */
-function initReport() {
-  $("#report-form").addEventListener("submit", (ev) => {
-    ev.preventDefault();
-    const v = (id) => $(id).value.trim();
-    const email = v("#r-email"), date = v("#r-date"), loc = v("#r-loc");
-    const errs = [];
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) errs.push("a valid email address");
-    if (!/\d{4}/.test(date)) errs.push("the date of the GLOF (at least a year)");
-    const m = loc.match(/(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)/);
-    if (!m || Math.abs(+m[1]) > 90 || Math.abs(+m[2]) > 180) errs.push("the location as latitude, longitude");
-    $("#r-err").textContent = errs.length ? `Please add ${errs.join(", ")}.` : "";
-    if (errs.length) return;
-    const txt = `GLOF report for the Glacier Lake Outburst Flood Database\n\nName: ${v("#r-name") || "–"}\nContact: ${email}\nDate of GLOF: ${date}\nLocation (lat, lon): ${m[1]}, ${m[2]}\n\nReference:\n${v("#r-ref") || "–"}\n\nAdditional information:\n${v("#r-info") || "–"}\n`;
-    $("#report-text").textContent = txt;
-    $("#report-mail").href = `mailto:georg.veh@uni-potsdam.de,natalie.luetzow@uni-potsdam.de?subject=${encodeURIComponent(`GLOF report: ${date}, ${m[1]}, ${m[2]}`)}&body=${encodeURIComponent(txt)}`;
-    $("#report-result").hidden = false;
-    $("#report-result").scrollIntoView({ behavior: "smooth", block: "nearest" });
-  });
-  $("#report-copy").addEventListener("click", (ev) => copyText($("#report-text").textContent, ev.currentTarget));
-}
-
 /* ---------- routing ---------- */
-const VIEWS = ["map", "trends", "data", "about", "versions", "report"];
+const VIEWS = ["map", "trends", "data", "about", "versions"];
 function showView(v) {
   if (!location.hash.startsWith("#lake-") && $("#drawer").classList.contains("is-open")) closeDrawer();
   $$(".view").forEach((s) => s.classList.toggle("is-active", s.id === `view-${v}`));
@@ -823,7 +801,7 @@ function bind() {
 
 /* ---------- boot ---------- */
 async function boot() {
-  bind(); initReport(); renderVersions();
+  bind(); renderVersions();
   initMap().catch((err) => { $("#map").innerHTML = `<p class="empty">The map could not start in this browser (${esc(err.message)}).</p>`; });
   route();
   try {

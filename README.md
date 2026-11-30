@@ -14,7 +14,6 @@ Mapbox satellite globe with 3D terrain, and the tilt and rotate sliders. It's a 
 | `#data` | Sortable, searchable table of all events, with CSV copy and download of the filtered rows |
 | `#about` | Description, citations, coordinators, glossary of key fields and units |
 | `#versions` | Releases 1.0 to 4.2 with download buttons (files in `downloads/`) |
-| `#report` | Report-a-GLOF form that prepares an email to the coordinators |
 
 Filters (dam type, years, RGI region, reported impacts) are shared by the map, trends and table.
 

@@ -15,7 +15,7 @@
 
 <header class="site-header" id="site-header">
   <div class="header-top">
-    <div class="container header-top-inner">
+    <div class="header-top-inner">
       <a class="brand" href="#map" aria-label="Glacier Lake Outburst Flood Database, map">
         <!-- Partner logo slot: add the University of Potsdam logo here, e.g. <img class="brand-logo" src="potsdam.png" alt="University of Potsdam"> -->
         <span class="brand-text">
@@ -34,13 +34,12 @@
     </div>
   </div>
   <nav class="main-nav" id="main-nav" aria-label="Main">
-    <ul class="container">
+    <ul>
       <li><a class="nav-link" href="#map" data-view="map">Outburst map</a></li>
       <li><a class="nav-link" href="#trends" data-view="trends">Trends</a></li>
       <li><a class="nav-link" href="#data" data-view="data">Explore data</a></li>
       <li><a class="nav-link" href="#about" data-view="about">About the database</a></li>
       <li><a class="nav-link" href="#versions" data-view="versions">Versions &amp; download</a></li>
-      <li><a class="nav-link" href="#report" data-view="report">Report a GLOF</a></li>
     </ul>
   </nav>
 </header>
@@ -214,15 +213,19 @@
         <div class="cite">Veh, G., Lützow, N., Kharlamova, V., Petrakov, D., Hugonnet, R., &amp; Korup, O. (2022). Trends, breaks, and biases in the frequency of reported glacier lake outburst floods. <em>Earth's Future</em>, 10(3). <a href="https://doi.org/10.1029/2021EF002426">doi.org/10.1029/2021EF002426</a></div>
       </div>
       <div>
-        <h2 class="section-title">Project coordination</h2>
+        <div class="card person concept">
+          <span class="badge">Concept version</span>
+          <h4 style="margin-top:10px">About this dashboard</h4>
+          <p>Sean Fagan created this concept version of what the Glacier Lake Outburst Flood Database could look like. It presents version 4.2 of the database, whose data are compiled and maintained by Georg Veh and Natalie Lützow at the University of Potsdam.</p>
+        </div>
+        <h2 class="section-title" style="margin-top:28px">Project coordination</h2>
         <div class="people">
           <div class="card person"><h4>Georg Veh</h4><p>Institute of Environmental Science and Geography, University of Potsdam</p><p><a href="mailto:georg.veh@uni-potsdam.de">georg.veh@uni-potsdam.de</a></p></div>
           <div class="card person"><h4>Natalie Lützow</h4><p>Institute of Environmental Science and Geography, University of Potsdam</p><p><a href="mailto:natalie.luetzow@uni-potsdam.de">natalie.luetzow@uni-potsdam.de</a></p></div>
         </div>
         <div class="card person" style="margin-top:16px">
           <h4>Help keep the database current</h4>
-          <p style="margin:6px 0 12px">Know of an outburst that is missing, or a record that needs correcting? Send it to the coordinators.</p>
-          <a class="btn btn-primary btn-sm" href="#report">Report a GLOF</a>
+          <p style="margin:6px 0 0">Know of an outburst that is missing, or a record that needs correcting? Email the coordinators at <a href="mailto:georg.veh@uni-potsdam.de">georg.veh@uni-potsdam.de</a> or <a href="mailto:natalie.luetzow@uni-potsdam.de">natalie.luetzow@uni-potsdam.de</a>.</p>
         </div>
       </div>
     </div>
@@ -256,33 +259,6 @@
     </div>
   </section>
 
-  <!-- ================= REPORT ================= -->
-  <section class="view" id="view-report" aria-labelledby="report-title">
-    <div class="page-hero"><div class="container">
-      <h1 id="report-title">Report a GLOF</h1>
-      <p>Tell us about an outburst that is missing from the database, or a record that needs correcting. Your report goes to the project coordinators by email.</p>
-    </div></div>
-    <div class="container section">
-      <form class="form" id="report-form" novalidate>
-        <div class="form-grid">
-          <div class="field"><label for="r-name">Name</label><input class="input" id="r-name" autocomplete="name"></div>
-          <div class="field"><label for="r-email">Email <span class="req">*</span></label><input class="input" id="r-email" type="email" autocomplete="email" required></div>
-          <div class="field"><label for="r-date">Date of the GLOF <span class="req">*</span></label><input class="input" id="r-date" placeholder="YYYY-MM-DD, or a range" required><span class="hint">A single date or a range, e.g. 2024-07-02 to 2024-07-20</span></div>
-          <div class="field"><label for="r-loc">Location <span class="req">*</span></label><input class="input" id="r-loc" placeholder="latitude, longitude" required><span class="hint">Decimal degrees, e.g. 58.41, -134.57</span></div>
-        </div>
-        <div class="field"><label for="r-ref">Reference</label><textarea class="textarea" id="r-ref" placeholder="Citation or DOI, satellite imagery with dates, news links…"></textarea></div>
-        <div class="field"><label for="r-info">Additional information</label><textarea class="textarea" id="r-info" placeholder="Anything else about the event: lake, glacier, damage, discharge…"></textarea></div>
-        <p class="err" id="r-err" role="alert"></p>
-        <div><button class="btn btn-primary" type="submit">Prepare report</button></div>
-      </form>
-      <div class="card form-result" id="report-result" hidden>
-        <h3 style="margin:0">Your report is ready to send</h3>
-        <p style="margin:6px 0 0;color:var(--c-text-2)">Send it to <b>georg.veh@uni-potsdam.de</b> and <b>natalie.luetzow@uni-potsdam.de</b>. Attach any images or files to the email.</p>
-        <pre id="report-text"></pre>
-        <div class="drawer-actions"><a class="btn btn-primary btn-sm" id="report-mail" href="#">Open in email app</a><button class="btn btn-ghost btn-sm" id="report-copy" type="button">Copy report</button></div>
-      </div>
-    </div>
-  </section>
 </main>
 
 <footer class="site-footer">
@@ -290,7 +266,7 @@
     <div>
       <h2>Glacier Lake Outburst Flood Database</h2>
       <p>Coordinated by Georg Veh and Natalie Lützow, Institute of Environmental Science and Geography, University of Potsdam, Potsdam-Golm, Germany.</p>
-      <p>Interface design adapted from the Alaska Glacial Lake Flood Dashboard.</p>
+      <p>Concept dashboard by Sean Fagan, adapted from the Alaska Glacial Lake Flood Dashboard.</p>
     </div>
     <div>
       <p>Basemaps, satellite imagery and terrain: Mapbox, OpenStreetMap contributors. Glacier outlines: RGI 7.0 Consortium (2023), NSIDC. Offline preview: NASA Blue Marble, Natural Earth.</p>
