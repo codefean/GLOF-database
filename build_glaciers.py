@@ -50,9 +50,39 @@ def readers():
         yield code, rname, r
 
 
-CODE = re.compile(r"^[A-Z]{2}\d[A-Z0-9]{5,}\??$")
-CODE_PREFIX = re.compile(r"^[A-Z]{2}\d[A-Z0-9]{5,}\??\s+")
+CODE = re.compile(r"^[A-Z]{2}\d[A-Z0-9x]{5,}\?*$")
+CODE_PREFIX = re.compile(r"^[A-Z]{2}\d[A-Z0-9x]{5,}\?*\s+")
 STATES = {"AK", "WA", "OR", "MT", "ID", "WY", "CA", "CO", "NV", "UT", "BC", "AB", "YT", "NT"}
+# RGI lost these accented letters (stored as "?"); restored only where the word is unambiguous
+RESTORE = {"bah?a": "bahía", "br?gger": "brøgger", "casta?o": "castaño", "espol?n": "espolón", "ferp?cle": "ferpècle",
+           "fr?as": "frías", "fr?o": "frío", "g?ssfeldt": "güssfeldt", "g?ssfeltd": "güssfeldt", "l?grimas": "lágrimas",
+           "le?as": "leñas", "nordensj?lk": "nordenskjöld", "pabell?n": "pabellón", "peque?o": "pequeño", "r?o": "río",
+           "salom?n": "salomón", "t?breen": "tåbreen", "t?nel": "túnel", "t?rtolas": "tórtolas", "tunuy?n": "tunuyán",
+           "volc?n": "volcán"}
+PARTICLES = {"de", "du", "des", "la", "le", "les", "del", "della", "delle", "dei", "di", "da", "von", "van", "of", "the", "and", "et", "y", "en"}
+INVERTED = re.compile(r"^(.+?)\s+(glacier|gletscher|glaciar|ghiacciaio)\s+(de la|de l'|des|du|de|d'|del|della|di)\s*(?:[-–]\s*([NSEW]{1,2}|[IVX]+|\d+))?$", re.I)
+
+
+def _restore(n):
+    def rep(m):
+        w = m.group(0); r = RESTORE.get(w.lower())
+        if not r: return w
+        return r.upper() if w.isupper() else (r[0].upper() + r[1:] if w[0].isupper() else r)
+    return re.sub(r"[\w?]+", rep, n)
+
+
+def _smart_case(n):
+    """Title-case an ALL-CAPS name, keeping de/du/la/l'... lowercase inside the name."""
+    words = n.title().split(" ")
+    out = []
+    for i, w in enumerate(words):
+        lw = w.lower()
+        if i > 0 and lw in PARTICLES:
+            w = lw
+        elif i > 0 and re.match(r"^[DdLl]'", w):
+            w = w[0].lower() + w[1:]
+        out.append(w)
+    return " ".join(out)
 
 
 def clean_name(n):
@@ -67,16 +97,24 @@ def clean_name(n):
             n = b.decode("cp850") if any(0x80 <= x <= 0x9F for x in b) else b.decode("latin-1")
     except UnicodeEncodeError:
         pass
-    n = (n or "").replace("\ufeff", "").strip().rstrip(",").strip().rstrip("?").strip()
+    n = (n or "").replace("﻿", "").strip().rstrip(",").strip()
     n = re.sub(r"_\d+$", "", n)
     if re.match(r"^(RGI\d|G\d{6}[EW]\d{5}[NS])", n, re.I) or "glacier inventory" in n.lower():
         return ""
     n = CODE_PREFIX.sub("", n)
+    n = _restore(n)
+    n = re.sub(r"(?<=\w)\?+(?=\s|$|\))", "", n)      # trailing "?" = uncertain name in the source
+    n = re.sub(r"(^|\s)\?+(?=\w)", r"\1", n).strip()
     if not n or CODE.match(n) or n.upper() in STATES or n.upper() in ("S/N", "SN", "N/A", "NONE", "UNNAMED") \
             or re.fullmatch(r"[\d\W_]*[^\W\d_]?", n) or len(n) < 3:
         return ""
     if n.isupper():
-        n = n.title()
+        n = _smart_case(n)
+    m = INVERTED.match(n)                          # Swiss inventory order: "Dolent Glacier du" -> "Glacier du Dolent"
+    if m:
+        name, g, part, suf = m.groups()
+        part = part.lower()
+        n = f"{g[0].upper() + g[1:].lower()} {part}{'' if part.endswith(chr(39)) else ' '}{name}" + (f" ({suf.upper()})" if suf else "")
     return n
 
 

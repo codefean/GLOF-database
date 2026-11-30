@@ -203,7 +203,7 @@ async function initMap() {
     hoverPopup.setLngLat([L.lon, L.lat]).setHTML(`<div class="lake-card"><span class="lc-type"><i style="background:${t.c}"></i>${t.name}${p.imp ? ' · <em>reported impacts</em>' : ""}</span><b>${esc(lakeName(L))}</b><span>${fmt(p.n)} outburst${p.n === 1 ? "" : "s"}${esc(yrs)}${L.country ? " · " + esc(L.country) : ""}</span><span class="lc-hint">Click for the full record</span></div>`).addTo(map);
   });
   map.on("mouseleave", "lakes", () => { map.getCanvas().style.cursor = ""; hoverPopup.remove(); });
-  map.on("click", "lakes", (ev) => openLake(ev.features[0].properties.i, { fly: false }));
+  map.on("click", "lakes", (ev) => openLake(ev.features[0].properties.i, { fly: true }));
   map.on("mousemove", onPointer);
   map.on("mouseout", () => { glacierPopup.remove(); setGlacierOutline(null); });
   map.on("move", () => { if (isTouch) readout(map.getCenter()); syncTilt(); });
