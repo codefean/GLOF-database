@@ -131,7 +131,7 @@ let map, GL, engine = "", hoverPopup, glacierPopup, mapReady = false;
 const HOME = innerWidth < 700 ? { center: [-95, 38], zoom: 0.9, pitch: 0, bearing: 0 } : { center: [-60, 38], zoom: 1.55, pitch: 15, bearing: 0 };
 const MB_STYLES = { satellite: "mapbox://styles/mapbox/satellite-streets-v12", topo: "mapbox://styles/mapbox/outdoors-v12", dark: "mapbox://styles/mapbox/dark-v11" };
 const PAD = () => (innerWidth > 860 ? { left: 330, top: 90, right: 0, bottom: 0 } : { left: 0, top: 60, right: 0, bottom: 0 });
-let GLACIER_INDEX = [];
+let GLACIER_INDEX = [], glacierTilesetOK = false;
 const glaciersLoaded = new Set();
 
 function loadScript(src) {
@@ -141,9 +141,19 @@ async function pickEngine() {
   if (window.mapboxgl && CFG.mapboxToken) {
     try {
       const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 5000);
-      const r = await fetch(`https://api.mapbox.com/styles/v1/mapbox/satellite-streets-v12?access_token=${encodeURIComponent(CFG.mapboxToken)}`, { signal: ctl.signal });
+      // Probe tile access, not just the style: a URL-restricted or under-scoped token can read styles but not tiles
+      const tok = encodeURIComponent(CFG.mapboxToken);
+      const r = await fetch(`https://api.mapbox.com/v4/mapbox.mapbox-terrain-dem-v1.json?access_token=${tok}`, { signal: ctl.signal });
       clearTimeout(t);
-      if (r.ok) return "mapbox";
+      if (r.ok) {
+        if (CFG.glacierTileset) {
+          const id = CFG.glacierTileset.replace(/^mapbox:\/\//, "");
+          glacierTilesetOK = await fetch(`https://api.mapbox.com/v4/${id}.json?access_token=${tok}`).then((x) => x.ok).catch(() => false);
+          if (!glacierTilesetOK) console.warn("Glacier tileset not readable with this token; using per-region GeoJSON instead");
+        }
+        return "mapbox";
+      }
+      console.warn(`Mapbox tiles refused (HTTP ${r.status}); check the token's URL restrictions and scopes. Using the offline preview map.`);
     } catch { /* blocked or offline */ }
   }
   const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "vendor/maplibre-gl.css"; document.head.appendChild(css);
@@ -200,7 +210,7 @@ async function initMap() {
   map.on("click", (ev) => { if (isTouch) onPointer(ev, true); });
   map.on("error", (ev) => { if (ev && ev.error) console.warn("map:", ev.error.message || ev.error); });
   window.addEventListener("resize", () => map.setPadding(PAD()));
-  if (engine === "mapbox" && CFG.glacierTileset) {
+  if (engine === "mapbox" && CFG.glacierTileset && glacierTilesetOK) {
     // Every RGI 7.0 glacier as vector tiles (glaciers_rgi7_global.mbtiles uploaded to Mapbox), layer "glaciers"
     GLACIER_INDEX = [{ id: "all", tileset: CFG.glacierTileset, bbox: [-180, -90, 180, 90] }];
   } else {
