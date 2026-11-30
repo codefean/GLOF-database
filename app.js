@@ -128,7 +128,9 @@ function syncControls() {
    MapLibre with bundled low-resolution imagery otherwise (offline / preview). Same API for both. */
 const CFG = window.GLOF_CONFIG || {};
 let map, GL, engine = "", hoverPopup, glacierPopup, mapReady = false;
-const HOME = innerWidth < 700 ? { center: [-95, 38], zoom: 0.9, pitch: 0, bearing: 0 } : { center: [-60, 38], zoom: 1.55, pitch: 15, bearing: 0 };
+// Start centred on the Himalayas (the densest cluster of moraine-dammed GLOFs), globe in the middle of the screen
+const NOPAD = { left: 0, top: 0, right: 0, bottom: 0 };
+const HOME = innerWidth < 700 ? { center: [86, 29], zoom: 1.6, pitch: 0, bearing: 0, padding: NOPAD } : { center: [86, 30], zoom: 2.4, pitch: 15, bearing: 0, padding: NOPAD };
 const MB_STYLES = { satellite: "mapbox://styles/mapbox/satellite-streets-v12", topo: "mapbox://styles/mapbox/outdoors-v12", dark: "mapbox://styles/mapbox/dark-v11" };
 const PAD = () => (innerWidth > 860 ? { left: 330, top: 90, right: 0, bottom: 0 } : { left: 0, top: 60, right: 0, bottom: 0 });
 let GLACIER_INDEX = [], glacierTilesetOK = false;
@@ -187,7 +189,6 @@ async function initMap() {
   map = engine === "mapbox"
     ? new GL.Map({ ...opts, style: MB_STYLES[state.base], projection: state.globe ? "globe" : "mercator", attributionControl: true })
     : new GL.Map({ ...opts, style: localStyle(state.base), attributionControl: { compact: true } });
-  map.setPadding(PAD());
   map.addControl(new GL.NavigationControl({ showCompass: true, visualizePitch: true }), "top-right");
   hoverPopup = new GL.Popup({ closeButton: false, closeOnClick: false, offset: 10, className: "lake-hover" });
   glacierPopup = new GL.Popup({ closeButton: false, closeOnClick: false, offset: 14, anchor: "bottom", className: "glacier-popup", maxWidth: "260px" });
@@ -209,7 +210,6 @@ async function initMap() {
   map.on("moveend", () => { loadVisibleGlaciers(); if (Date.now() - lastPointer > 1200) readout(map.getCenter()); });
   map.on("click", (ev) => { if (isTouch) onPointer(ev, true); });
   map.on("error", (ev) => { if (ev && ev.error) console.warn("map:", ev.error.message || ev.error); });
-  window.addEventListener("resize", () => map.setPadding(PAD()));
   if (engine === "mapbox" && CFG.glacierTileset && glacierTilesetOK) {
     // Every RGI 7.0 glacier as vector tiles (glaciers_rgi7_global.mbtiles uploaded to Mapbox), layer "glaciers"
     GLACIER_INDEX = [{ id: "all", tileset: CFG.glacierTileset, bbox: [-180, -90, 180, 90] }];
