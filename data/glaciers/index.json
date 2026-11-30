@@ -1,0 +1,230 @@
+[
+ {
+  "id": "01",
+  "name": "Alaska (named glaciers, from the Alaska dashboard)",
+  "file": "rgi7-01-02_alaska_western_canada.geojson",
+  "bbox": [
+   -159.56,
+   55.85,
+   -130.05,
+   69.34
+  ],
+  "count": 667
+ },
+ {
+  "id": "02",
+  "name": "Western Canada Usa",
+  "file": "rgi7-02_western_canada_usa.geojson",
+  "bbox": [
+   -129.35,
+   36.57,
+   -105.61,
+   58.37
+  ],
+  "count": 1004
+ },
+ {
+  "id": "03",
+  "name": "Arctic Canada North",
+  "file": "rgi7-03_arctic_canada_north.geojson",
+  "bbox": [
+   -115.15,
+   75.33,
+   -65.51,
+   82.89
+  ],
+  "count": 102
+ },
+ {
+  "id": "04",
+  "name": "Arctic Canada South",
+  "file": "rgi7-04_arctic_canada_south.geojson",
+  "bbox": [
+   -74.05,
+   58.88,
+   -63.54,
+   70.43
+  ],
+  "count": 9
+ },
+ {
+  "id": "05",
+  "name": "Greenland Periphery",
+  "file": "rgi7-05_greenland_periphery.geojson",
+  "bbox": [
+   -53.4,
+   60.9,
+   -21.3,
+   74.69
+  ],
+  "count": 11
+ },
+ {
+  "id": "06",
+  "name": "Iceland",
+  "file": "rgi7-06_iceland.geojson",
+  "bbox": [
+   -22.44,
+   63.53,
+   -15.22,
+   66.23
+  ],
+  "count": 83
+ },
+ {
+  "id": "07",
+  "name": "Svalbard Jan Mayen",
+  "file": "rgi7-07_svalbard_jan_mayen.geojson",
+  "bbox": [
+   -8.24,
+   71.02,
+   33.49,
+   80.47
+  ],
+  "count": 972
+ },
+ {
+  "id": "08",
+  "name": "Scandinavia",
+  "file": "rgi7-08_scandinavia.geojson",
+  "bbox": [
+   5.52,
+   59.74,
+   22.13,
+   70.19
+  ],
+  "count": 560
+ },
+ {
+  "id": "09",
+  "name": "Russian Arctic",
+  "file": "rgi7-09_russian_arctic.geojson",
+  "bbox": [
+   36.64,
+   72.93,
+   105.18,
+   81.86
+  ],
+  "count": 1069
+ },
+ {
+  "id": "10",
+  "name": "North Asia",
+  "file": "rgi7-10_north_asia.geojson",
+  "bbox": [
+   -179.29,
+   36.57,
+   176.8,
+   76.73
+  ],
+  "count": 351
+ },
+ {
+  "id": "11",
+  "name": "Central Europe",
+  "file": "rgi7-11_central_europe.geojson",
+  "bbox": [
+   -0.29,
+   42.62,
+   13.64,
+   47.58
+  ],
+  "count": 2683
+ },
+ {
+  "id": "12",
+  "name": "Caucasus Middle East",
+  "file": "rgi7-12_caucasus_middle_east.geojson",
+  "bbox": [
+   40.45,
+   37.31,
+   48.02,
+   43.72
+  ],
+  "count": 437
+ },
+ {
+  "id": "13",
+  "name": "Central Asia",
+  "file": "rgi7-13_central_asia.geojson",
+  "bbox": [
+   71.5,
+   28.14,
+   101.84,
+   45.1
+  ],
+  "count": 667
+ },
+ {
+  "id": "14",
+  "name": "South Asia West",
+  "file": "rgi7-14_south_asia_west.geojson",
+  "bbox": [
+   69.58,
+   30.34,
+   82.03,
+   37.0
+  ],
+  "count": 314
+ },
+ {
+  "id": "15",
+  "name": "South Asia East",
+  "file": "rgi7-15_south_asia_east.geojson",
+  "bbox": [
+   78.3,
+   27.1,
+   101.99,
+   31.3
+  ],
+  "count": 509
+ },
+ {
+  "id": "16",
+  "name": "Low Latitudes",
+  "file": "rgi7-16_low_latitudes.geojson",
+  "bbox": [
+   -98.65,
+   -19.76,
+   137.19,
+   19.18
+  ],
+  "count": 418
+ },
+ {
+  "id": "17",
+  "name": "Southern Andes",
+  "file": "rgi7-17_southern_andes.geojson",
+  "bbox": [
+   -74.14,
+   -55.23,
+   -66.06,
+   -26.49
+  ],
+  "count": 1002
+ },
+ {
+  "id": "18",
+  "name": "New Zealand",
+  "file": "rgi7-18_new_zealand.geojson",
+  "bbox": [
+   169.94,
+   -43.68,
+   175.59,
+   -39.27
+  ],
+  "count": 8
+ },
+ {
+  "id": "19",
+  "name": "Subantarctic Antarctic Islands",
+  "file": "rgi7-19_subantarctic_antarctic_islands.geojson",
+  "bbox": [
+   -151.5,
+   -77.84,
+   169.35,
+   -46.89
+  ],
+  "count": 201
+ }
+]

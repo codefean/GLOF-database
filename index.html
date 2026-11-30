@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glacier Lake Outburst Flood Database</title>
+<meta name="description" content="Interactive map and data explorer for the global Glacier Lake Outburst Flood (GLOF) Database, version 4.2.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vendor/mapbox-gl.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="on-map">
+
+<header class="site-header" id="site-header">
+  <div class="header-top">
+    <div class="container header-top-inner">
+      <a class="brand" href="#map" aria-label="Glacier Lake Outburst Flood Database, map">
+        <!-- Partner logo slot: add the University of Potsdam logo here, e.g. <img class="brand-logo" src="potsdam.png" alt="University of Potsdam"> -->
+        <span class="brand-text">
+          <span class="brand-title"><span class="full">Glacier Lake Outburst Flood Database</span><span class="short">GLOF Database</span></span>
+          <span class="brand-sub">Global inventory · University of Potsdam</span>
+        </span>
+      </a>
+      <div class="header-actions">
+        <span class="version-chip">Version <b>4.2</b> · released 28 Jul 2026</span>
+        <a class="btn btn-outline btn-sm" href="#versions">Download data</a>
+        <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="main-nav">
+          <span class="sr-only">Open menu</span>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+  <nav class="main-nav" id="main-nav" aria-label="Main">
+    <ul class="container">
+      <li><a class="nav-link" href="#map" data-view="map">Outburst map</a></li>
+      <li><a class="nav-link" href="#trends" data-view="trends">Trends</a></li>
+      <li><a class="nav-link" href="#data" data-view="data">Explore data</a></li>
+      <li><a class="nav-link" href="#about" data-view="about">About the database</a></li>
+      <li><a class="nav-link" href="#versions" data-view="versions">Versions &amp; download</a></li>
+      <li><a class="nav-link" href="#report" data-view="report">Report a GLOF</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main>
+  <!-- ================= MAP ================= -->
+  <section class="view" id="view-map" aria-label="Outburst map">
+    <div id="map" role="region" aria-label="Map of glacier lakes with recorded outburst floods"></div>
+
+    <aside class="map-overlay panel layers" id="layers">
+      <div class="layers-head">
+        <h2><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5"/></svg>Layers</h2>
+        <button class="icon-btn" id="layers-toggle" aria-expanded="true" aria-controls="layers-body"><span class="sr-only">Collapse panel</span>
+          <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+      </div>
+      <div class="layers-body" id="layers-body">
+        <div class="ptabs" role="tablist" aria-label="Panel sections">
+          <button type="button" role="tab" id="pt-lakes" aria-controls="pp-lakes" aria-selected="true" class="is-on">Lakes</button>
+          <button type="button" role="tab" id="pt-filters" aria-controls="pp-filters" aria-selected="false">Filters <span class="fdot" id="filter-dot" hidden></span></button>
+          <button type="button" role="tab" id="pt-map" aria-controls="pp-map" aria-selected="false">Map</button>
+        </div>
+        <div class="ppane" role="tabpanel" id="pp-lakes" aria-labelledby="pt-lakes">
+          <p class="group-label">Dam type <span class="hint-inline">· lakes shown</span></p>
+          <div id="type-rows"></div>
+          <label class="check-row"><span>Only lakes with reported impacts<small>Damage, losses or fatalities recorded</small></span>
+            <span class="switch"><input type="checkbox" data-f="impacts"><span></span></span></label>
+        </div>
+        <div class="ppane" role="tabpanel" id="pp-filters" aria-labelledby="pt-filters" hidden>
+          <div class="field"><span class="lbl">Outburst years</span><div data-f="years"></div></div>
+          <div class="field"><label for="region-map">RGI region</label><select class="select" id="region-map" data-f="region"></select></div>
+          <div class="layers-foot"><button class="btn btn-ghost btn-sm" data-f="clear">Clear all filters</button></div>
+        </div>
+        <div class="ppane" role="tabpanel" id="pp-map" aria-labelledby="pt-map" hidden>
+          <p class="group-label">Basemap</p>
+          <div class="seg" role="group" aria-label="Basemap">
+            <button type="button" data-base="satellite" class="is-on">Satellite</button>
+            <button type="button" data-base="topo">Outdoors</button>
+            <button type="button" data-base="dark">Dark</button>
+          </div>
+          <label class="check-row"><span>3D globe</span><span class="switch"><input type="checkbox" data-toggle="globe" checked><span></span></span></label>
+          <label class="check-row"><span>3D terrain<small>Mapbox elevation model</small></span><span class="switch"><input type="checkbox" data-toggle="terrain" checked><span></span></span></label>
+          <label class="check-row" id="glacier-row" hidden><span>All glacier outlines<small>RGI 7.0 · hover a glacier for its name</small></span><span class="switch"><input type="checkbox" data-toggle="glaciers"><span></span></span></label>
+        </div>
+      </div>
+    </aside>
+
+    <div class="map-overlay searchbar">
+      <div class="panel search-wrap">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9fb4c7" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <label for="lake-search" class="sr-only">Search lakes, glaciers, rivers or countries</label>
+        <input id="lake-search" type="search" autocomplete="off" placeholder="Search lakes, glaciers, rivers or countries" role="combobox" aria-expanded="false" aria-controls="suggest">
+      </div>
+      <ul class="panel suggest" id="suggest" role="listbox"></ul>
+    </div>
+
+    <div class="map-overlay kpis" id="map-kpis" aria-live="polite"></div>
+    <div class="map-overlay pitch-control" role="group" aria-label="Tilt and rotate">
+      <label for="tilt">Tilt</label><input id="tilt" type="range" min="0" max="85" step="1" value="15"><span class="pv num" id="tilt-v">15°</span>
+      <label for="rotate">Rotate</label><input id="rotate" type="range" min="-180" max="180" step="1" value="0"><span class="pv num" id="rotate-v">0°</span>
+    </div>
+
+    <div class="map-overlay panel readout" aria-live="off">
+      <span><small>Lat</small><b class="num" id="ro-lat">–</b></span>
+      <span><small>Lon</small><b class="num" id="ro-lon">–</b></span>
+      <span><small>Elevation</small><b class="num" id="ro-elev">–</b></span>
+    </div>
+
+    <button class="map-overlay btn btn-ghost btn-sm panel reset" id="reset-view">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>Reset view</button>
+
+    <div class="map-overlay panel legend" aria-hidden="true">
+      <span class="lg-title">Outbursts per lake</span>
+      <div class="sizes"><span><i style="width:7px;height:7px"></i>1</span><span><i style="width:12px;height:12px"></i>10</span><span><i style="width:19px;height:19px"></i>100+</span></div>
+      <div class="ring"><i></i>Reported impacts</div>
+    </div>
+    <div class="map-overlay panel toast" id="toast" role="status"></div>
+  </section>
+
+  <!-- ================= TRENDS ================= -->
+  <section class="view" id="view-trends" aria-labelledby="trends-title">
+    <div class="page-hero"><div class="container">
+      <h1 class="headline" id="trends-title">Glacier lake outburst floods worldwide</h1>
+      <p id="trends-sub">Loading the database…</p>
+    </div></div>
+    <div class="container section">
+      <div class="panel filterbar card" data-filterbar></div>
+      <div class="kpi-row" id="trend-kpis"></div>
+      <div class="grid-2">
+        <div class="card chart-card">
+          <h3>Recorded outbursts per decade</h3>
+          <p class="sub" id="decade-sub">Since 1800, by dam type</p>
+          <div class="fig" id="fig-decades"></div>
+          <div class="legend-inline" id="decade-legend"></div>
+        </div>
+        <div class="card chart-card">
+          <h3>Outbursts by RGI region</h3>
+          <p class="sub">Glacier regions of the Randolph Glacier Inventory</p>
+          <div class="bars" id="bars-region"></div>
+        </div>
+      </div>
+      <div class="grid-2" style="margin-top:16px">
+        <div class="card chart-card">
+          <h3>Peak discharge against flood volume</h3>
+          <p class="sub" id="scatter-sub">Outbursts with both values reported, log scales</p>
+          <div class="fig" id="fig-scatter"></div>
+          <div class="legend-inline" id="scatter-legend"></div>
+        </div>
+        <div class="card chart-card">
+          <h3>Deadliest recorded outbursts</h3>
+          <p class="sub">Reported fatalities, as recorded in the database</p>
+          <div style="overflow-x:auto"><table class="tbl" id="tbl-deadly"></table></div>
+        </div>
+      </div>
+      <div class="grid-2" style="margin-top:16px">
+        <div class="card chart-card">
+          <h3>Countries with the most recorded outbursts</h3>
+          <p class="sub">Top 12 countries</p>
+          <div class="bars" id="bars-country"></div>
+        </div>
+        <div class="card chart-card">
+          <h3>How dams failed</h3>
+          <p class="sub" id="mech-sub">Reported outburst mechanism</p>
+          <div class="bars" id="bars-mech"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= DATA ================= -->
+  <section class="view" id="view-data" aria-labelledby="data-title">
+    <div class="page-hero"><div class="container">
+      <h1 id="data-title">Explore the outburst records</h1>
+      <p>Every outburst in version 4.2, one row per event. Filter, sort and search, then open a lake to see its full history and references.</p>
+    </div></div>
+    <div class="container section">
+      <div class="panel filterbar card" data-filterbar></div>
+      <div class="data-tools">
+        <div class="left">
+          <label for="data-q" class="sr-only">Search the table</label>
+          <input class="input" id="data-q" type="search" placeholder="Search lake, glacier, river, country, reference…" style="width:min(420px,100%)">
+          <span id="lake-chip"></span>
+          <span class="count" id="data-count"></span>
+        </div>
+        <div class="left">
+          <button class="btn btn-ghost btn-sm" id="copy-csv">Copy rows as CSV</button>
+          <button class="btn btn-outline btn-sm" id="dl-csv">Download filtered CSV</button>
+        </div>
+      </div>
+      <div class="table-wrap"><table class="tbl" id="data-table"></table></div>
+      <div class="pager" id="pager"></div>
+      <p class="note">Mm³ = million m³. Select a lake name to open its full record. The full table with all 58 fields is on the <a href="#versions">Versions &amp; download</a> page.</p>
+    </div>
+  </section>
+
+  <!-- ================= ABOUT ================= -->
+  <section class="view" id="view-about" aria-labelledby="about-title">
+    <div class="page-hero"><div class="container">
+      <h1 id="about-title">About the GLOF Database</h1>
+      <p>A global, open inventory of historic floods from glacier lakes that burst through their ice, moraine or bedrock dams.</p>
+    </div></div>
+    <div class="container section two-col">
+      <div class="prose">
+        <h2 class="section-title">What is in it</h2>
+        <p>The database compiles reported glacier lake outburst floods from more than 700 sources: stream-gauge records, satellite and aerial imagery, stratigraphy, tree rings, reports from local authorities, news outlets, workshop proceedings, social media and unpublished work.</p>
+        <p>Where the sources allow it, each outburst carries summary statistics for lake volume, flood volume and peak discharge, together with the method used to estimate each value. Version 4.2 adds mapped lake areas before and after hundreds of ice-dam failures, and categorised data on societal impacts.</p>
+        <h2 class="section-title" style="margin-top:28px">How to cite</h2>
+        <div class="cite">Lützow, N., &amp; Veh, G. (2022). <em>Glacier Lake Outburst Flood Database V3.0</em> [Data set]. Zenodo. <a href="https://doi.org/10.5281/zenodo.7330345">doi.org/10.5281/zenodo.7330345</a></div>
+        <p>The Zenodo record also describes every parameter and its units.</p>
+        <h2 class="section-title" style="margin-top:28px">Further reading</h2>
+        <div class="cite">Lützow, N., Veh, G., &amp; Korup, O. (2023). A global database of historic glacier lake outburst floods. <em>Earth System Science Data</em>, 15, 2983–3000. <a href="https://doi.org/10.5194/essd-15-2983-2023">doi.org/10.5194/essd-15-2983-2023</a></div>
+        <div class="cite">Veh, G., Lützow, N., Kharlamova, V., Petrakov, D., Hugonnet, R., &amp; Korup, O. (2022). Trends, breaks, and biases in the frequency of reported glacier lake outburst floods. <em>Earth's Future</em>, 10(3). <a href="https://doi.org/10.1029/2021EF002426">doi.org/10.1029/2021EF002426</a></div>
+      </div>
+      <div>
+        <h2 class="section-title">Project coordination</h2>
+        <div class="people">
+          <div class="card person"><h4>Georg Veh</h4><p>Institute of Environmental Science and Geography, University of Potsdam</p><p><a href="mailto:georg.veh@uni-potsdam.de">georg.veh@uni-potsdam.de</a></p></div>
+          <div class="card person"><h4>Natalie Lützow</h4><p>Institute of Environmental Science and Geography, University of Potsdam</p><p><a href="mailto:natalie.luetzow@uni-potsdam.de">natalie.luetzow@uni-potsdam.de</a></p></div>
+        </div>
+        <div class="card person" style="margin-top:16px">
+          <h4>Help keep the database current</h4>
+          <p style="margin:6px 0 12px">Know of an outburst that is missing, or a record that needs correcting? Send it to the coordinators.</p>
+          <a class="btn btn-primary btn-sm" href="#report">Report a GLOF</a>
+        </div>
+      </div>
+    </div>
+    <div class="container section" style="padding-top:0">
+      <h2 class="section-title">Key fields and units</h2>
+      <p class="lede">The most-used columns of the database. Field names match the downloadable files.</p>
+      <dl class="glossary">
+        <div><dt>Dam type <code>Lake_type</code></dt><dd>Material of the impounding dam: ice, moraine, bedrock, water pocket, volcanic ice, or combinations.</dd></div>
+        <div><dt>Mechanism <code>Mechanism</code></dt><dd>How the dam failed, for example overtopping, breach, subglacial tunnelling or flotation.</dd></div>
+        <div><dt>Date <code>Date · Date_Min · Date_Max</code></dt><dd>Reported date of the outburst, or the earliest and latest possible dates when it is known only from imagery.</dd></div>
+        <div><dt>Lake volume <code>Mean_Lake_Volume_VL</code></dt><dd>Water stored before the outburst, in million m³, with minimum, maximum and estimation method.</dd></div>
+        <div><dt>Flood volume <code>Mean_Flood_Volume_V0</code></dt><dd>Total volume released during the outburst, in million m³.</dd></div>
+        <div><dt>Peak discharge <code>Peak_discharge_Qp</code></dt><dd>Maximum discharge during the outburst, in m³/s, and whether it was gauged or estimated.</dd></div>
+        <div><dt>Lake area before / after <code>Lake_area_before · _after</code></dt><dd>Lake area mapped on satellite images before and after the outburst, in m² (shown here in km²), with satellite, scene and certainty level.</dd></div>
+        <div><dt>Impacts <code>reported_impacts · D_* · reported_fatalities</code></dt><dd>Categorised damage to buildings, bridges, roads, railways, utilities, flood protection and the environment, plus resettlement and fatalities.</dd></div>
+        <div><dt>Glacier <code>Glacier · RGI_Glacier_Id</code></dt><dd>Glacier feeding the lake, linked to the Randolph Glacier Inventory 6.0 outline and its area in km².</dd></div>
+        <div><dt>Region <code>Major_RGI_Region</code></dt><dd>First-order RGI region in which the outburst occurred; each region is a sheet in the version 4.2 file.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- ================= VERSIONS ================= -->
+  <section class="view" id="view-versions" aria-labelledby="versions-title">
+    <div class="page-hero"><div class="container">
+      <h1 id="versions-title">Versions &amp; download</h1>
+      <p>All releases stay available. Version 4.2 is current; please cite the version you use.</p>
+    </div></div>
+    <div class="container section">
+      <div class="version-list" id="version-list"></div>
+      <p class="note">Unconfirmed cases are kept in a separate file on the original site, <a href="http://glofs.geoecology.uni-potsdam.de">glofs.geoecology.uni-potsdam.de</a>.</p>
+    </div>
+  </section>
+
+  <!-- ================= REPORT ================= -->
+  <section class="view" id="view-report" aria-labelledby="report-title">
+    <div class="page-hero"><div class="container">
+      <h1 id="report-title">Report a GLOF</h1>
+      <p>Tell us about an outburst that is missing from the database, or a record that needs correcting. Your report goes to the project coordinators by email.</p>
+    </div></div>
+    <div class="container section">
+      <form class="form" id="report-form" novalidate>
+        <div class="form-grid">
+          <div class="field"><label for="r-name">Name</label><input class="input" id="r-name" autocomplete="name"></div>
+          <div class="field"><label for="r-email">Email <span class="req">*</span></label><input class="input" id="r-email" type="email" autocomplete="email" required></div>
+          <div class="field"><label for="r-date">Date of the GLOF <span class="req">*</span></label><input class="input" id="r-date" placeholder="YYYY-MM-DD, or a range" required><span class="hint">A single date or a range, e.g. 2024-07-02 to 2024-07-20</span></div>
+          <div class="field"><label for="r-loc">Location <span class="req">*</span></label><input class="input" id="r-loc" placeholder="latitude, longitude" required><span class="hint">Decimal degrees, e.g. 58.41, -134.57</span></div>
+        </div>
+        <div class="field"><label for="r-ref">Reference</label><textarea class="textarea" id="r-ref" placeholder="Citation or DOI, satellite imagery with dates, news links…"></textarea></div>
+        <div class="field"><label for="r-info">Additional information</label><textarea class="textarea" id="r-info" placeholder="Anything else about the event: lake, glacier, damage, discharge…"></textarea></div>
+        <p class="err" id="r-err" role="alert"></p>
+        <div><button class="btn btn-primary" type="submit">Prepare report</button></div>
+      </form>
+      <div class="card form-result" id="report-result" hidden>
+        <h3 style="margin:0">Your report is ready to send</h3>
+        <p style="margin:6px 0 0;color:var(--c-text-2)">Send it to <b>georg.veh@uni-potsdam.de</b> and <b>natalie.luetzow@uni-potsdam.de</b>. Attach any images or files to the email.</p>
+        <pre id="report-text"></pre>
+        <div class="drawer-actions"><a class="btn btn-primary btn-sm" id="report-mail" href="#">Open in email app</a><button class="btn btn-ghost btn-sm" id="report-copy" type="button">Copy report</button></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div>
+      <h2>Glacier Lake Outburst Flood Database</h2>
+      <p>Coordinated by Georg Veh and Natalie Lützow, Institute of Environmental Science and Geography, University of Potsdam, Potsdam-Golm, Germany.</p>
+      <p>Interface design adapted from the Alaska Glacial Lake Flood Dashboard.</p>
+    </div>
+    <div>
+      <p>Basemaps, satellite imagery and terrain: Mapbox, OpenStreetMap contributors. Glacier outlines: RGI 7.0 Consortium (2023), NSIDC. Offline preview: NASA Blue Marble, Natural Earth.</p>
+      <p>Original site: <a href="http://glofs.geoecology.uni-potsdam.de">glofs.geoecology.uni-potsdam.de</a></p>
+    </div>
+  </div>
+</footer>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Lake record" aria-hidden="true">
+  <div class="drawer-head" id="drawer-head"></div>
+  <div class="drawer-body" id="drawer-body"></div>
+</aside>
+
+<script src="config.js"></script>
+<script src="vendor/mapbox-gl.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
